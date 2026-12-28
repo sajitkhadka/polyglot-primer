@@ -300,7 +300,22 @@ fmt.Println((i - 1) % n)             // -1     a crash if used as an index
 fmt.Println((i - 1 + n) % n)         // 2      add n first
 ```
 
-Java and JS behave the same as Go. In Python `(i - 1) % n` already gives `2`.
+```java
+int i = 0, n = 3;
+System.out.println((i - 1) % n);     // -1
+System.out.println((i - 1 + n) % n); // 2
+```
+
+```js
+const i = 0, n = 3;
+console.log((i - 1) % n);            // -1
+console.log((i - 1 + n) % n);        // 2
+```
+
+```python
+i, n = 0, 3
+print((i - 1) % n)                   # 2      already right: % is never negative here
+```
 
 To test for odd numbers write `x % 2 != 0`. In Go, Java and JS, `x % 2 == 1` misses negative odd numbers, because `-3 % 2` is `-1`.
 

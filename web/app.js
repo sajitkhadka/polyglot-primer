@@ -143,6 +143,33 @@ function decorateTopics() {
   });
 }
 
+// ---------- language filter ----------
+function showLangs() {
+  const boxes = [...document.querySelectorAll("#langs input")];
+  for (const b of boxes) {
+    b.checked = Langs.selected.includes(b.value);
+    b.disabled = b.checked && Langs.selected.length === 1; // something has to stay visible
+  }
+}
+
+function initLangs() {
+  $("langs").hidden = false;
+  showLangs();
+  $("langs").addEventListener("change", () => {
+    // Content above the reader appears or disappears: hold the heading they are at in place.
+    const heads = [...document.querySelectorAll("#content h1, #content h2, #content h3")].filter((h) => h.offsetParent);
+    const at = heads.filter((h) => h.getBoundingClientRect().top < innerHeight / 2).reverse();
+    const before = new Map(at.map((h) => [h, h.getBoundingClientRect().top]));
+    Langs.set([...document.querySelectorAll("#langs input:checked")].map((b) => b.value));
+    showLangs();
+    const keep = at.find((h) => h.offsetParent);
+    if (keep) scrollBy({ top: keep.getBoundingClientRect().top - before.get(keep), behavior: "instant" });
+    if ($("search").value.trim()) runSearch();
+  });
+  // Another tab changed the choice.
+  addEventListener("storage", (e) => { if (e.key === "pp_langs") { Langs.selected = Langs.parse(e.newValue); Langs.apply(); showLangs(); } });
+}
+
 // ---------- copy and edit buttons ----------
 async function copyCode(btn) {
   const block = btn.closest(".code-block");
@@ -304,7 +331,7 @@ async function runSearch() {
   const seq = ++searchSeq;
   const blocks = await ensureIndex();
   if (seq !== searchSeq) return; // a newer keystroke superseded this one
-  hits = Search.search(blocks, q);
+  hits = Search.search(Langs.filterBlocks(blocks, Langs.selected), q);
   $("nav").hidden = true;
   box.hidden = false;
   if (!hits.length) {
@@ -373,6 +400,7 @@ function renderContinue() {
 
 // ---------- startup ----------
 async function init() {
+  initLangs();
   addCodeTools();
   // Old links used #file.md; send them to the real chapter URL.
   const legacy = location.hash.slice(1);

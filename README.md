@@ -42,6 +42,7 @@ renders them as fast, searchable pages:
 - **Progress**: tick "I understand this" on any topic; opening the site resumes at the first topic you have
   not finished.
 - **Notes** on every topic.
+- **Show only the languages you want**: untick one and its code, table columns and language-specific notes disappear.
 - **Highlighted code** with a copy button on every sample.
 - **Edit & run**: change a sample and see what happens. JavaScript runs in your browser; Go and Java run in self-hosted
   sandboxes when `GO_SANDBOX_URL` / `JAVA_SANDBOX_URL` are set (see [docs/deployment.md](docs/deployment.md)).

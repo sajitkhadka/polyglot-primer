@@ -126,6 +126,31 @@ ul.tasks { list-style: none; padding-left: 4px; }
 .pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 3rem; }
 .pager a { padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-size: .9rem; }
 
+/* ---------- language filter (web/langs.js) ----------
+   Hidden when every language the content is about is switched off. Tags are always in this order. */
+.no-go [data-l="go"],
+.no-java [data-l="java"],
+.no-js [data-l="js"],
+.no-python [data-l="python"],
+.no-go.no-java [data-l="go java"],
+.no-go.no-js [data-l="go js"],
+.no-go.no-python [data-l="go python"],
+.no-java.no-js [data-l="java js"],
+.no-java.no-python [data-l="java python"],
+.no-js.no-python [data-l="js python"],
+.no-go.no-java.no-js [data-l="go java js"],
+.no-go.no-java.no-python [data-l="go java python"],
+.no-go.no-js.no-python [data-l="go js python"],
+.no-java.no-js.no-python [data-l="java js python"] { display: none !important; }
+.only-note { display: none; color: var(--muted); font-size: .92rem; }
+.no-go .only-note[data-only="go"], .no-java .only-note[data-only="java"], .no-js .only-note[data-only="js"], .no-python .only-note[data-only="python"] { display: block; }
+.langs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; border: 0; }
+.langs legend { padding: 0; margin-bottom: 5px; font-size: .8rem; color: var(--muted); }
+.langs label { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid var(--border);
+  border-radius: 999px; font-size: .8rem; cursor: pointer; user-select: none; }
+.langs input { margin: 0; accent-color: var(--accent); }
+.langs label:has(input:focus-visible) { outline: 2px solid var(--accent); }
+
 /* ---------- mobile ---------- */
 #topbar, #backdrop { display: none; }
 @media (max-width: 800px) {
@@ -145,6 +170,7 @@ ul.tasks { list-style: none; padding-left: 4px; }
   #close-btn { display: block; }
   #backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .45); }
   body.menu-open #backdrop { display: block; }
+  .langs label { padding: 8px 12px; }
   main { padding: 18px 14px 60px; }
   article h1 { font-size: 1.5rem; }
   article h2 { font-size: 1.25rem; }

@@ -53,6 +53,7 @@ function head({ title, fullTitle, description, path: p, type = "website", jsonld
   <meta name="twitter:title" content="${esc(full)}">
   <meta name="twitter:description" content="${esc(description)}">
   <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>
+  <script src="/langs.js"></script>
   <link rel="stylesheet" href="/style.css">`;
 }
 
@@ -78,6 +79,10 @@ function shell({ headHtml, chapterFile, page, nav, main }) {
     <div class="search">
       <input id="search" type="search" placeholder="Search\u2026  e.g. go loop" autocomplete="off" spellcheck="false" aria-label="Search all chapters">
     </div>
+    <fieldset class="langs" id="langs" hidden>
+      <legend>Show languages</legend>
+      ${[["go", "Go"], ["java", "Java"], ["js", "JavaScript"], ["python", "Python"]].map(([v, t]) => `<label><input type="checkbox" value="${v}"> ${t}</label>`).join("\n      ")}
+    </fieldset>
     <div id="overall"></div>
     <div id="auth"></div>
     <nav id="nav" aria-label="Chapters">${nav}</nav>

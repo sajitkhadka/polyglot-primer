@@ -233,7 +233,7 @@ except ValidationError as e:
     print(e.field, "/", e)                   # name / invalid name
 ```
 
-If there is no data to carry, Go uses a **sentinel**: one shared error value that callers compare against.
+If there is no data to carry, Go uses a **sentinel**: one shared error value that callers compare against:
 
 ```go
 var ErrNotFound = errors.New("not found")
@@ -403,6 +403,8 @@ def work():
 print(work())                                # result
 ```
 
+Never `return` from `finally`: in Java, JS and Python it silently discards the exception.
+
 ### How defer behaves (Go)
 
 ```go
@@ -418,8 +420,6 @@ demo()                                       // prints: body 2 1 0
 - Deferred calls run in reverse order: last in, first out.
 - Their arguments are evaluated at the `defer` line, not when the call runs.
 - `defer` is tied to the **function**, not the block. Opening files in a long loop with `defer` keeps them all open until the function ends, so move the loop body into its own function.
-
-Never `return` from `finally`: in Java, JS and Python it silently discards the exception.
 
 ## Panic and recover (Go)
 

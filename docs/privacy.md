@@ -25,6 +25,10 @@ Your data is used only to show you your own progress and notes. It is not sold, 
 Your notes are private to your account; they are stored as plain text in the site's database and the person who
 runs the site can technically read the database, so do not put secrets in them.
 
+## Languages you show
+
+Which languages you tick is remembered in your own browser and is never sent to this site.
+
 ## Running code
 
 JavaScript samples run inside your own browser. When you press Run on a Go or Java sample, the code in the box is sent to

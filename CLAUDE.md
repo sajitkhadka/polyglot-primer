@@ -19,6 +19,9 @@ docs/deployment.md. This file is the short version for agents.
   sitemap, robots, `chapters.json`, `md/` copies for search). `SITE_URL` sets canonical URLs.
 - `scripts/highlight.js` colours code fences during the build (`tok-*` spans); it never ships to the browser. Copy
   buttons are added by `web/app.js`.
+- Language filter: the build tags content with `data-l` (`web/markdown.js`): code, table columns, list items that name a
+  language, paragraphs that start with one, `### ` sections whose title names one, and `## ` topics ending in "(Go)". CSS hides
+  them; `web/langs.js` holds the choice. So start a paragraph with a language name only if it is about that language.
 - "Edit & run" is `web/editor.js`. JS runs in a worker (`web/js-worker.js`) inside the sandboxed `web/js-runner.html`; Go and
   Java fragments become programs in `web/runnable.js` and go through `POST /api/run` (`sandbox.js`) to `GO_SANDBOX_URL` /
   `JAVA_SANDBOX_URL`. Never give the runner frame `allow-same-origin`: it runs whatever is typed.
