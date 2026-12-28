@@ -93,9 +93,23 @@ pre code { background: none; padding: 0; font-size: .85rem; line-height: 1.45; }
 .code-block pre { margin: 0; padding-top: 36px; }
 .code-block::before { content: attr(data-lang); position: absolute; z-index: 1; top: 9px; left: 14px; font-size: .7rem;
   line-height: 1.4; text-transform: uppercase; color: var(--muted); letter-spacing: .05em; }
-.copy-btn { position: absolute; top: 6px; right: 6px; padding: 3px 9px; border: 1px solid var(--border); border-radius: 6px;
+.code-tools { position: absolute; top: 6px; right: 6px; display: flex; gap: 6px; }
+.code-tools button { padding: 3px 9px; border: 1px solid var(--border); border-radius: 6px;
   background: var(--panel); color: var(--muted); font-size: .72rem; line-height: 1.4; }
-.copy-btn:hover, .copy-btn:focus-visible { color: var(--fg); border-color: var(--accent); }
+[hidden] { display: none !important; }
+.editor { border: 1px solid var(--border); border-radius: 8px; background: var(--code-bg); padding-top: 36px; }
+.editor textarea { display: block; width: 100%; padding: 6px 14px; border: 0; background: none; color: var(--fg); resize: vertical;
+  font: .85rem/1.6 ui-monospace, Consolas, monospace; tab-size: 4; white-space: pre; overflow: auto; }
+.editor textarea:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.editor-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--border); font-size: .8rem; }
+.editor-bar button { padding: 5px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); }
+.editor-bar .run { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+.editor-bar button:disabled { opacity: .6; cursor: default; }
+.editor .hint { color: var(--muted); }
+.result { padding: 10px 14px; border-top: 1px solid var(--border); font: .82rem/1.5 ui-monospace, Consolas, monospace;
+  white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow-y: auto; }
+.result .err { color: var(--tok-meta); }
+.code-tools button:hover, .code-tools button:focus-visible { color: var(--fg); border-color: var(--accent); }
 
 /* Syntax colours; the spans come from scripts/highlight.js at build time. */
 .tok-keyword, .tok-literal { color: var(--tok-keyword); }
@@ -138,7 +152,9 @@ ul.tasks { list-style: none; padding-left: 4px; }
   pre { padding: 10px; }
   .code-block { margin-left: -4px; margin-right: -4px; }
   .code-block::before { left: 10px; }
-  .copy-btn { padding: 5px 11px; top: 4px; right: 4px; }
+  .code-tools { top: 4px; right: 4px; }
+  .code-tools button { padding: 5px 11px; }
+  .editor textarea { font-size: 16px; padding: 6px 10px; }
   pre code { font-size: .8rem; }
   .pager { flex-direction: column; }
   .pager span { display: block; }

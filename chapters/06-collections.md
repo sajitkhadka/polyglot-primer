@@ -536,18 +536,21 @@ people = [Person("Linus", 54), Person("Alan", 36), Person("Grace", 45), Person("
 
 Result: Alan 36, Ada 36, Grace 45, Linus 54.
 
-```go
+```go +setup
 slices.SortFunc(people, func(a, b Person) int {
     return cmp.Compare(a.Age, b.Age)     // -1, 0 or +1
 })
+fmt.Println(people)
 ```
 
-```java
+```java +setup
 people.sort(Comparator.comparingInt(Person::age));
+System.out.println(people);
 ```
 
-```js
+```js +setup
 people.sort((a, b) => a.age - b.age);    // negative when a is younger, so a goes first
+console.log(people);
 ```
 
 ```python
@@ -558,18 +561,21 @@ people.sort(key=lambda p: p.age)
 
 Result: Linus 54, Grace 45, Alan 36, Ada 36.
 
-```go
+```go +setup
 slices.SortFunc(people, func(a, b Person) int {
     return cmp.Compare(b.Age, a.Age)     // swap a and b
 })
+fmt.Println(people)
 ```
 
-```java
+```java +setup
 people.sort(Comparator.comparingInt(Person::age).reversed());
+System.out.println(people);
 ```
 
-```js
+```js +setup
 people.sort((a, b) => b.age - a.age);    // swap a and b
+console.log(people);
 ```
 
 ```python
@@ -580,22 +586,25 @@ people.sort(key=lambda p: p.age, reverse=True)
 
 The second field only matters when the first one ties. Result: **Ada 36, Alan 36**, Grace 45, Linus 54.
 
-```go
+```go +setup
 slices.SortFunc(people, func(a, b Person) int {
     return cmp.Or(                       // the first non-zero result (Go 1.22+)
         cmp.Compare(a.Age, b.Age),
         cmp.Compare(a.Name, b.Name),
     )
 })
+fmt.Println(people)
 ```
 
-```java
+```java +setup
 people.sort(Comparator.comparingInt(Person::age).thenComparing(Person::name));
+System.out.println(people);
 ```
 
-```js
+```js +setup
 // a tie gives 0, which is falsy, so || moves on to the name
 people.sort((a, b) => a.age - b.age || a.name.localeCompare(b.name));
+console.log(people);
 ```
 
 ```python
@@ -606,19 +615,22 @@ people.sort(key=lambda p: (p.age, p.name))     # tuples compare item by item
 
 Result: Linus 54, Grace 45, **Ada 36, Alan 36**.
 
-```go
+```go +setup
 slices.SortFunc(people, func(a, b Person) int {
     return cmp.Or(cmp.Compare(b.Age, a.Age), cmp.Compare(a.Name, b.Name))
 })
+fmt.Println(people)
 ```
 
-```java
+```java +setup
 people.sort(Comparator.comparingInt(Person::age).reversed()
     .thenComparing(Person::name));       // reversed() only affects what comes before it
+System.out.println(people);
 ```
 
-```js
+```js +setup
 people.sort((a, b) => b.age - a.age || a.name.localeCompare(b.name));
+console.log(people);
 ```
 
 ```python
@@ -629,19 +641,22 @@ people.sort(key=lambda p: (-p.age, p.name))    # negate the number to flip it
 
 Everything above rearranged `people` itself. To leave it alone:
 
-```go
+```go +setup
 sorted := slices.Clone(people)
 slices.SortFunc(sorted, func(a, b Person) int { return cmp.Compare(a.Age, b.Age) })
+fmt.Println(sorted)
 ```
 
-```java
+```java +setup
 List<Person> sorted = people.stream()
     .sorted(Comparator.comparingInt(Person::age))
     .toList();
+System.out.println(sorted);
 ```
 
-```js
+```js +setup
 const sorted = people.toSorted((a, b) => a.age - b.age);   // ES2023; before: [...people].sort(...)
+console.log(sorted);
 ```
 
 ```python
@@ -652,7 +667,7 @@ result = sorted(people, key=lambda p: p.age)
 
 Java has gathered several styles over the years, and you will meet all of them. The first four sort by age and give the same result.
 
-```java
+```java +setup
 // 1. An anonymous class: how it was done before Java 8
 people.sort(new Comparator<Person>() {
     @Override
@@ -704,7 +719,7 @@ Avoid `(a, b) -> a.age() - b.age()` in Java: the subtraction can overflow for ex
 
 ### Other ways in Go, JavaScript and Python
 
-```go
+```go +setup
 // Before Go 1.21: sort.Slice takes a "less" function on two INDEXES and returns a bool
 sort.Slice(people, func(i, j int) bool { return people[i].Age < people[j].Age })
 

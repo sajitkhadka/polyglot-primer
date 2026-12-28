@@ -90,6 +90,9 @@ function shell({ headHtml, chapterFile, page, nav, main }) {
   <noscript><p style="padding:1rem">Progress tracking, notes and search need JavaScript. The chapters themselves do not.</p></noscript>
   <script src="/markdown.js"></script>
   <script src="/search.js"></script>
+  <script src="/runnable.js"></script>
+  <script src="/js-worker.js"></script>
+  <script src="/editor.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

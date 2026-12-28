@@ -351,7 +351,7 @@ Files.writeString(Path.of("note.txt"), "one\ntwo\n");
 System.out.println(readFirst(Path.of("note.txt")));      // one
 ```
 
-```js
+```js +norun
 import fs from "node:fs/promises";
 
 async function readFirst(path) {

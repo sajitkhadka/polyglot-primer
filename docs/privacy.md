@@ -25,6 +25,12 @@ Your data is used only to show you your own progress and notes. It is not sold, 
 Your notes are private to your account; they are stored as plain text in the site's database and the person who
 runs the site can technically read the database, so do not put secrets in them.
 
+## Running code
+
+JavaScript samples run inside your own browser. When you press Run on a Go or Java sample, the code in the box is sent to
+this site's server and on to the compiler it is set up with, which runs it and returns the output. This site does not store the code,
+and your name and email are not sent with it.
+
 ## Deleting your data
 
 Use **Delete my data** in the sidebar while signed in. It removes your account, your progress and your notes

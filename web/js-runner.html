@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<!-- Runs one JavaScript sample for the editor. It is loaded in a sandboxed frame with its own origin and a policy that
+     blocks every network request, and the sample runs in a worker so that an endless loop cannot freeze the page. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:">
+<title>JavaScript runner</title>
+<script>
+  const tell = (m) => parent.postMessage(m, "*");
+  addEventListener("message", (e) => {
+    if (e.source !== parent || typeof e.data?.source !== "string") return;
+    const url = URL.createObjectURL(new Blob([e.data.source], { type: "text/javascript" }));
+    const worker = new Worker(url);
+    const stop = (m) => { clearTimeout(timer); worker.terminate(); tell(m); };
+    const timer = setTimeout(() => stop({ error: "Stopped after 5 seconds. Is there an endless loop?" }), 5000);
+    worker.onmessage = ({ data }) => (data.out !== undefined ? tell({ out: String(data.out) }) : data.error ? stop({ error: String(data.error), line: data.line }) : stop({ done: true }));
+    worker.onerror = (ev) => { ev.preventDefault(); stop({ error: String(ev.message || "The code could not be started").replace(/^Uncaught /, ""), line: ev.lineno || 0 }); };
+  });
+  tell({ ready: true });
+</script>

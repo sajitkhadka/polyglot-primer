@@ -18,6 +18,7 @@ All configuration is environment variables.
 | `DATA_DIR` | project folder (container: `/data`) | Where `session.key` (and, without a database, the JSON files) are written |
 | `GOOGLE_CLIENT_ID` | unset | Turns on Google sign-in and the login gate. **Requires `DATABASE_URL`** |
 | `ANALYTICS_SCRIPT_URL`, `ANALYTICS_WEBSITE_ID` | unset | Optional cookieless visitor counter (Umami). Set both or neither; the URL must be https. Adds only that script and its origin to the Content-Security-Policy |
+| `GO_SANDBOX_URL`, `JAVA_SANDBOX_URL` | unset | Optional. Base URLs of the self-hosted compilers behind "Edit & run" for Go and Java: any service with `POST /api/compile` taking `{"code"}` and answering `{"status","message","errors"}` (go-sandbox, java-compiler-sandbox). Without them only JavaScript can be run, in the browser. With login on, running Go and Java needs a signed-in user, 15 runs a minute each |
 | `DATABASE_URL` | unset | Postgres connection string. Tables are created on start |
 | `ALLOWED_EMAILS` | unset | Optional comma-separated allowlist. Empty means any Google account may sign in |
 | `SESSION_SECRET` | random, kept in `DATA_DIR/session.key` | Signing key for session cookies. Set it if you run several instances or have no persistent volume; changing it signs everyone out |

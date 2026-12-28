@@ -107,7 +107,7 @@ public class Main {
 }
 ```
 
-```js
+```js +norun
 const name = process.argv[2] ?? "World";   // argv[0] is node, argv[1] is the script
 console.log("Hello, " + name);
 ```
@@ -277,7 +277,7 @@ Go ends style debates by shipping the formatter in the toolchain. Python makes i
 
 Real programs are split over several files. The task: put a `greeting` function in one file and use it from another. Each block shows both files.
 
-```go
+```go +norun
 // ---- greet/greet.go ----
 package greet
 
@@ -298,7 +298,7 @@ func main() {
 }
 ```
 
-```java
+```java +norun
 // ---- Greeter.java ----
 public class Greeter {               // the file name must match the public class
     public static String greeting(String name) {
@@ -314,7 +314,7 @@ public class Main {
 }
 ```
 
-```js
+```js +norun
 // ---- greet.mjs ----
 export function greeting(name) {     // only exported names are visible outside
   return "Hello, " + name;

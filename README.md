@@ -43,6 +43,8 @@ renders them as fast, searchable pages:
   not finished.
 - **Notes** on every topic.
 - **Highlighted code** with a copy button on every sample.
+- **Edit & run**: change a sample and see what happens. JavaScript runs in your browser; Go and Java run in self-hosted
+  sandboxes when `GO_SANDBOX_URL` / `JAVA_SANDBOX_URL` are set (see [docs/deployment.md](docs/deployment.md)).
 - **Phone friendly**: the sidebar becomes a slide-in menu.
 - Every chapter is a real, pre-rendered HTML page with its own title, description, canonical URL, Open Graph
   tags and structured data, plus `sitemap.xml` and `robots.txt`, so it can be found and shared.
@@ -80,6 +82,7 @@ chapters/       the content: one Markdown file per chapter
 web/            browser code: Markdown renderer (shared with the build), search, UI, styles
 scripts/        build.js: pre-renders every page, sitemap, robots, chapter index
 server.js       static files + the small JSON API (sessions, progress, notes)
+sandbox.js      client for the Go and Java compilers behind "Edit & run"
 store.js        file store (local) and Postgres store (deployed)
 google-auth.js  verifies Google ID tokens with node:crypto
 test/           node:test suites

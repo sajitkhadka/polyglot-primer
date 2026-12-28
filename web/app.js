@@ -40,6 +40,7 @@ async function loadState() {
   if (s.analytics) addTracker(s.analytics);
   user = s.user || null;
   canSave = !s.required || s.authed;
+  CodeEditor.setAccess({ runs: s.runs || [], signedIn: canSave });
   done = {}; notes = {};
   if (!canSave) return;
   const st = await fetch("/api/state").then((r) => r.json());
@@ -142,22 +143,25 @@ function decorateTopics() {
   });
 }
 
-// ---------- copy buttons ----------
+// ---------- copy and edit buttons ----------
 async function copyCode(btn) {
-  const code = btn.parentElement.querySelector("code");
+  const block = btn.closest(".code-block");
+  const code = block.querySelector("code");
+  const edited = CodeEditor.current(block);
   try {
-    await navigator.clipboard.writeText(code.textContent);
+    await navigator.clipboard.writeText(edited ?? code.textContent);
     btn.textContent = "Copied";
   } catch {
     // No clipboard access (plain http, or refused): select the code so Ctrl+C works.
-    getSelection().selectAllChildren(code);
+    if (edited !== null) block.querySelector(".editor textarea").select();
+    else getSelection().selectAllChildren(code);
     btn.textContent = "Press Ctrl+C";
   }
   clearTimeout(btn.timer);
   btn.timer = setTimeout(() => { btn.textContent = "Copy"; }, 1500);
 }
 
-function addCopyButtons() {
+function addCodeTools() {
   document.querySelectorAll(".code-block").forEach((block) => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -166,7 +170,11 @@ function addCopyButtons() {
     btn.title = "Copy this code";
     btn.setAttribute("aria-live", "polite");
     btn.addEventListener("click", () => copyCode(btn));
-    block.append(btn);
+    const tools = document.createElement("div");
+    tools.className = "code-tools";
+    tools.append(btn);
+    block.append(tools);
+    CodeEditor.attach(block);
   });
 }
 
@@ -365,7 +373,7 @@ function renderContinue() {
 
 // ---------- startup ----------
 async function init() {
-  addCopyButtons();
+  addCodeTools();
   // Old links used #file.md; send them to the real chapter URL.
   const legacy = location.hash.slice(1);
   if (/^\d+-.*\.md$/.test(legacy)) { location.replace(chapterUrl(legacy)); return; }

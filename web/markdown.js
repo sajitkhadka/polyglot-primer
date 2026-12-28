@@ -55,15 +55,17 @@
     while (i < lines.length) {
       const line = lines[i];
       let m;
-      if ((m = line.match(/^```(\w*)/))) {
+      if ((m = line.match(/^```(\w*)(.*)/))) {
         flush();
+        // Flags for the editor after the language: +setup (needs the topic's first sample), +norun (cannot run alone).
+        const flags = (m[2].match(/\+(setup|norun)\b/g) || []).map((f) => ` data-${f.slice(1)}`).join("");
         const body = [];
         i++;
         while (i < lines.length && !lines[i].startsWith("```")) body.push(lines[i++]);
         i++;
         const code = body.join("\n");
         // The wrapper holds the language label and the copy button, so they stay put when a long line scrolls.
-        out.push(`<div class="code-block" data-lang="${m[1]}"><pre data-lang="${m[1]}"><code>${highlight ? highlight(code, m[1]) : esc(code)}</code></pre></div>`);
+        out.push(`<div class="code-block" data-lang="${m[1]}"${flags}><pre data-lang="${m[1]}"><code>${highlight ? highlight(code, m[1]) : esc(code)}</code></pre></div>`);
       } else if ((m = line.match(/^(#{1,4})\s+(.*)$/))) {
         flush();
         const lvl = m[1].length;

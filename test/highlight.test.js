@@ -10,7 +10,7 @@ const has = (code, lang, cls, text) =>
 test("highlighting never changes the code itself, in any chapter sample", () => {
   let n = 0;
   for (const f of chapterFiles()) {
-    for (const [, lang, code] of readChapter(f).replace(/\r\n/g, "\n").matchAll(/^```(\w+)\n([\s\S]*?)^```/gm)) {
+    for (const [, lang, code] of readChapter(f).replace(/\r\n/g, "\n").matchAll(/^```(\w+).*\n([\s\S]*?)^```/gm)) {
       assert.equal(highlight(code, lang).replace(/<\/?span[^>]*>/g, ""), esc(code), `${f} ${lang}`);
       n++;
     }
