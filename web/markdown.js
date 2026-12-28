@@ -44,8 +44,9 @@
     return [`<${tag}${tasks ? ' class="tasks"' : ""}>${html}</${tag}>`, i];
   }
 
-  // chapterFile is used only to build the data-topic ids on ## headings.
-  function render(md, chapterFile) {
+  // chapterFile is used only to build the data-topic ids on ## headings. highlight(code, lang), when given, turns a
+  // fence's source into escaped HTML; the build passes scripts/highlight.js.
+  function render(md, chapterFile, highlight) {
     const lines = md.replace(/\r\n/g, "\n").split("\n");
     const out = [];
     let i = 0;
@@ -60,7 +61,9 @@
         i++;
         while (i < lines.length && !lines[i].startsWith("```")) body.push(lines[i++]);
         i++;
-        out.push(`<pre data-lang="${m[1]}"><code>${esc(body.join("\n"))}</code></pre>`);
+        const code = body.join("\n");
+        // The wrapper holds the language label and the copy button, so they stay put when a long line scrolls.
+        out.push(`<div class="code-block" data-lang="${m[1]}"><pre data-lang="${m[1]}"><code>${highlight ? highlight(code, m[1]) : esc(code)}</code></pre></div>`);
       } else if ((m = line.match(/^(#{1,4})\s+(.*)$/))) {
         flush();
         const lvl = m[1].length;
@@ -84,7 +87,7 @@
         flush();
         const q = [];
         while (i < lines.length && lines[i].startsWith(">")) q.push(lines[i++].replace(/^>\s?/, ""));
-        out.push(`<blockquote>${render(q.join("\n"), chapterFile)}</blockquote>`);
+        out.push(`<blockquote>${render(q.join("\n"), chapterFile, highlight)}</blockquote>`);
       } else if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
         flush();
         const [html, next] = renderList(lines, i);

@@ -5,6 +5,7 @@
 - New chapter 7, Numbers and Math: absolute value, min/max, rounding, integer division, powers, overflow, NaN, GCD, random numbers, averages, money, number bases, bitwise operations.
 - New chapter 8, Error Handling: errors as values vs exceptions, custom errors, wrapping, cleanup, panic/recover, checked exceptions, async errors.
 - Chapter 5: new topic, Anonymous functions.
+- Syntax highlighting on every code sample, done at build time, and a copy button.
 - Rewrote the examples in every chapter: each states its task, uses the same data in all four languages, shows the output and explains what to notice. Sorting covers ties, multiple fields and every common Java style.
 
 ## 1.3.1

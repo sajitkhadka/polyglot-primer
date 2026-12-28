@@ -42,6 +42,7 @@ renders them as fast, searchable pages:
 - **Progress**: tick "I understand this" on any topic; opening the site resumes at the first topic you have
   not finished.
 - **Notes** on every topic.
+- **Highlighted code** with a copy button on every sample.
 - **Phone friendly**: the sidebar becomes a slide-in menu.
 - Every chapter is a real, pre-rendered HTML page with its own title, description, canonical URL, Open Graph
   tags and structured data, plus `sitemap.xml` and `robots.txt`, so it can be found and shared.

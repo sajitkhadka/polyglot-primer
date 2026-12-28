@@ -7,6 +7,7 @@
 const fs = require("fs");
 const path = require("path");
 const { render, esc, describe } = require("../web/markdown");
+const { highlight } = require("./highlight");
 
 const ROOT = path.join(__dirname, "..");
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, "public"));
@@ -147,7 +148,7 @@ function main() {
         chapterFile: c.file,
         page: "chapter",
         nav: navHtml(c.file),
-        main: render(c.md, c.file) + pager,
+        main: render(c.md, c.file, highlight) + pager,
       })
     );
     write(`md/${c.file}`, c.md);

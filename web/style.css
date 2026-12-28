@@ -1,11 +1,15 @@
 :root {
   --bg: #fafafa; --fg: #1f2328; --muted: #656d76; --border: #d8dee4;
   --panel: #fff; --accent: #2563eb; --ok: #1a7f37; --code-bg: #f3f4f6; --mark: #fde68a;
+  --tok-keyword: #3d6a70; --tok-string: #2c6a44; --tok-number: #94451e; --tok-function: #245a8a;
+  --tok-type: #7a5710; --tok-meta: #9d3557; --tok-comment: #5f6770;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0f1115; --fg: #e6e8eb; --muted: #9aa4af; --border: #2b3139;
     --panel: #161a20; --accent: #6ea8fe; --ok: #3fb950; --code-bg: #1d222a; --mark: #6b5a12;
+    --tok-keyword: #9cc3c4; --tok-string: #8fd3a8; --tok-number: #f2ae86; --tok-function: #8cc2ee;
+    --tok-type: #e6c36e; --tok-meta: #f09ab5; --tok-comment: #9aa4af;
   }
 }
 * { box-sizing: border-box; }
@@ -84,8 +88,24 @@ th { background: var(--code-bg); }
 code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font: .88em ui-monospace, Consolas, monospace; }
 pre { background: var(--code-bg); padding: 14px; border-radius: 8px; overflow-x: auto; border: 1px solid var(--border); position: relative; }
 pre code { background: none; padding: 0; font-size: .85rem; line-height: 1.45; }
-pre[data-lang]::before { content: attr(data-lang); position: absolute; top: 4px; right: 10px; font-size: .7rem;
-  text-transform: uppercase; color: var(--muted); letter-spacing: .05em; }
+/* A strip above the code for the language (left) and the copy button (right, added by app.js). */
+.code-block { position: relative; margin: 1rem 0; }
+.code-block pre { margin: 0; padding-top: 36px; }
+.code-block::before { content: attr(data-lang); position: absolute; z-index: 1; top: 9px; left: 14px; font-size: .7rem;
+  line-height: 1.4; text-transform: uppercase; color: var(--muted); letter-spacing: .05em; }
+.copy-btn { position: absolute; top: 6px; right: 6px; padding: 3px 9px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--panel); color: var(--muted); font-size: .72rem; line-height: 1.4; }
+.copy-btn:hover, .copy-btn:focus-visible { color: var(--fg); border-color: var(--accent); }
+
+/* Syntax colours; the spans come from scripts/highlight.js at build time. */
+.tok-keyword, .tok-literal { color: var(--tok-keyword); }
+.tok-keyword { font-weight: 600; }
+.tok-string { color: var(--tok-string); }
+.tok-number { color: var(--tok-number); }
+.tok-function { color: var(--tok-function); }
+.tok-type { color: var(--tok-type); }
+.tok-meta { color: var(--tok-meta); }
+.tok-comment { color: var(--tok-comment); font-style: italic; }
 blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 4px solid var(--accent); background: var(--code-bg); border-radius: 0 6px 6px 0; }
 a { color: var(--accent); }
 ul.tasks { list-style: none; padding-left: 4px; }
@@ -115,7 +135,10 @@ ul.tasks { list-style: none; padding-left: 4px; }
   article h1 { font-size: 1.5rem; }
   article h2 { font-size: 1.25rem; }
   article h2 .title { flex-basis: 100%; }
-  pre { padding: 10px; margin-left: -4px; margin-right: -4px; }
+  pre { padding: 10px; }
+  .code-block { margin-left: -4px; margin-right: -4px; }
+  .code-block::before { left: 10px; }
+  .copy-btn { padding: 5px 11px; top: 4px; right: 4px; }
   pre code { font-size: .8rem; }
   .pager { flex-direction: column; }
   .pager span { display: block; }

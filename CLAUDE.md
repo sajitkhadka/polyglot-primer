@@ -17,6 +17,8 @@ docs/deployment.md. This file is the short version for agents.
 
 - `scripts/build.js` pre-renders `chapters/*.md` into `public/` (a page per chapter, landing, privacy,
   sitemap, robots, `chapters.json`, `md/` copies for search). `SITE_URL` sets canonical URLs.
+- `scripts/highlight.js` colours code fences during the build (`tok-*` spans); it never ships to the browser. Copy
+  buttons are added by `web/app.js`.
 - `server.js` serves `public/` and the JSON API. Local run: no login, JSON files via `FileStore`. With
   `GOOGLE_CLIENT_ID` (+ `DATABASE_URL`) it is multi-user: Google ID token -> session cookie -> `PgStore`.
 - `web/app.js` only enhances the static pages (checkboxes, notes, search, sign-in). `web/markdown.js` is shared

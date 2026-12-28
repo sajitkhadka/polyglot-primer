@@ -142,6 +142,34 @@ function decorateTopics() {
   });
 }
 
+// ---------- copy buttons ----------
+async function copyCode(btn) {
+  const code = btn.parentElement.querySelector("code");
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    btn.textContent = "Copied";
+  } catch {
+    // No clipboard access (plain http, or refused): select the code so Ctrl+C works.
+    getSelection().selectAllChildren(code);
+    btn.textContent = "Press Ctrl+C";
+  }
+  clearTimeout(btn.timer);
+  btn.timer = setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+}
+
+function addCopyButtons() {
+  document.querySelectorAll(".code-block").forEach((block) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copy";
+    btn.title = "Copy this code";
+    btn.setAttribute("aria-live", "polite");
+    btn.addEventListener("click", () => copyCode(btn));
+    block.append(btn);
+  });
+}
+
 function flash(el) {
   el.classList.remove("flash");
   void el.offsetWidth; // restart the animation
@@ -162,7 +190,7 @@ function scrollToTarget(target) {
     const h3 = target.sub && section.find((n) => n.tagName === "H3" && n.textContent === target.sub);
     if (h3) node = h3;
     if (target.kind === "code" && target.locate) {
-      const pre = section.find((n) => n.tagName === "PRE" && n.textContent.trim().startsWith(target.locate));
+      const pre = section.flatMap((n) => [...n.querySelectorAll("pre")]).find((n) => n.textContent.trim().startsWith(target.locate));
       if (pre) node = pre;
     } else if (target.kind === "row" && target.locate) {
       const tr = section.filter((n) => n.tagName === "TABLE").flatMap((tb) => [...tb.querySelectorAll("tbody tr")])
@@ -337,6 +365,7 @@ function renderContinue() {
 
 // ---------- startup ----------
 async function init() {
+  addCopyButtons();
   // Old links used #file.md; send them to the real chapter URL.
   const legacy = location.hash.slice(1);
   if (/^\d+-.*\.md$/.test(legacy)) { location.replace(chapterUrl(legacy)); return; }
