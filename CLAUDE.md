@@ -17,6 +17,14 @@ docs/deployment.md. This file is the short version for agents.
 
 - `scripts/build.js` pre-renders `chapters/*.md` into `public/` (a page per chapter, landing, privacy,
   sitemap, robots, `chapters.json`, `md/` copies for search). `SITE_URL` sets canonical URLs.
+- `scripts/highlight.js` colours code fences during the build (`tok-*` spans); it never ships to the browser. Copy
+  buttons are added by `web/app.js`.
+- Language filter: the build tags content with `data-l` (`web/markdown.js`): code, table columns, list items that name a
+  language, paragraphs that start with one, `### ` sections whose title names one, and `## ` topics ending in "(Go)". CSS hides
+  them; `web/langs.js` holds the choice. So start a paragraph with a language name only if it is about that language.
+- "Edit & run" is `web/editor.js`. JS runs in a worker (`web/js-worker.js`) inside the sandboxed `web/js-runner.html`; Go and
+  Java fragments become programs in `web/runnable.js` and go through `POST /api/run` (`sandbox.js`) to `GO_SANDBOX_URL` /
+  `JAVA_SANDBOX_URL`. Never give the runner frame `allow-same-origin`: it runs whatever is typed.
 - `server.js` serves `public/` and the JSON API. Local run: no login, JSON files via `FileStore`. With
   `GOOGLE_CLIENT_ID` (+ `DATABASE_URL`) it is multi-user: Google ID token -> session cookie -> `PgStore`.
 - `web/app.js` only enhances the static pages (checkboxes, notes, search, sign-in). `web/markdown.js` is shared
@@ -30,6 +38,9 @@ docs/deployment.md. This file is the short version for agents.
   **Renaming a chapter file or a `##` heading orphans every user's saved progress and notes for it.**
 - Required: comparison table, code for all four languages (fences `go`, `java`, `js`, `python`), Quirks and
   gotchas, What is idiomatic, Checklist (`- [ ]`), Exercises. Core language and stdlib only.
+- After changing a Go, Java or JS sample run `npm run check-samples -- 06` (part of a file name; needs go, java, node). It runs
+  samples as the editor does. A fence can carry flags: `go +setup` continues the topic's first Go sample, `+norun` hides the
+  button (several files, or Node-only JS).
 - Versions: Go 1.22+, Java 21, ES2023/Node 22, Python 3.12. Say so for anything newer or preview.
 - Renderer supports headings, tables (write `|` in a cell as `\|`), fences, blockquotes, nested lists, task items,
   bold, italic, inline code, links. A new construct must also be handled by `parseBlocks` in `web/search.js`.

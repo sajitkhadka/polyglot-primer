@@ -6,7 +6,7 @@ body:
     id: title
     attributes:
       label: Chapter topic
-      placeholder: "Error handling"
+      placeholder: "Generics"
     validations: { required: true }
   - type: textarea
     id: outline

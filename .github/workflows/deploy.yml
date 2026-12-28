@@ -1,7 +1,7 @@
 name: Deploy (optional, self-hosted GitOps)
 
 # Tag-driven release. Pushing vX.Y.Z builds the image, commits the new tag into the config repo, and
-# Argo CD (automated sync) rolls it out; a GitHub Release with generated notes is created at the end.
+# Argo CD (automated sync) rolls it out; a GitHub Release listing every commit since the previous release is created at the end.
 # The build/deploy jobs are optional for the maintainer's own cluster: they are skipped unless the
 # repository variable REGISTRY is set, so forks and clones just get the Release. Everything
 # environment-specific comes from repository variables and secrets, not from this file:
@@ -119,16 +119,53 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Full history and tags, so the notes can list every commit since the previous release.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
         run: |
           set -euo pipefail
           # Safe to re-run: a re-run of this workflow must not fail on an existing release.
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "release $GITHUB_REF_NAME already exists"; exit 0
           fi
-          flags=(--generate-notes --verify-tag --title "$GITHUB_REF_NAME")
+          # --generate-notes only lists merged PRs, and commits here go straight to main, so build the
+          # summary from the commits between the previous release tag and this one.
+          prev=$(git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -vx "$GITHUB_REF_NAME" | head -n1 || true)
+          range=${prev:+$prev..}$GITHUB_REF_NAME
+          {
+            echo "## What's changed"
+            echo
+            git log --no-merges --format='- %s (%h)' "$range"
+            if [ -n "$prev" ]; then
+              echo
+              echo "**Full changelog**: https://github.com/$GITHUB_REPOSITORY/compare/$prev...$GITHUB_REF_NAME"
+            fi
+          } > "$RUNNER_TEMP/notes.md"
+          flags=(--notes-file "$RUNNER_TEMP/notes.md" --verify-tag --title "$GITHUB_REF_NAME")
           # v1.2.3-rc1 (any pre-release suffix) is a pre-release.
           [[ "$GITHUB_REF_NAME" == *-* ]] && flags+=(--prerelease)
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "${flags[@]}"
+
+          # Mail the notes to the owner. Skipped until the SMTP_PASSWORD repo secret (a Gmail app password) is set;
+          # a mail failure must not fail a release that already shipped.
+          if [ -n "${SMTP_PASSWORD:-}" ]; then
+            app=${GITHUB_REPOSITORY#*/}
+            {
+              echo "From: $app CI <sajitkhadka@gmail.com>"
+              echo "To: sajitkhadka@gmail.com"
+              echo "Subject: [OK] $app $GITHUB_REF_NAME released, rolling out"
+              echo "Content-Type: text/plain; charset=utf-8"
+              echo
+              cat "$RUNNER_TEMP/notes.md"
+            } > "$RUNNER_TEMP/mail.txt"
+            curl --fail --silent --show-error --ssl-reqd --url smtp://smtp.gmail.com:587 \
+              --user "sajitkhadka@gmail.com:$SMTP_PASSWORD" --mail-from sajitkhadka@gmail.com \
+              --mail-rcpt sajitkhadka@gmail.com --upload-file "$RUNNER_TEMP/mail.txt" \
+              || echo "::warning::could not mail the release notes"
+          fi

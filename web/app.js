@@ -40,6 +40,7 @@ async function loadState() {
   if (s.analytics) addTracker(s.analytics);
   user = s.user || null;
   canSave = !s.required || s.authed;
+  CodeEditor.setAccess({ runs: s.runs || [], signedIn: canSave });
   done = {}; notes = {};
   if (!canSave) return;
   const st = await fetch("/api/state").then((r) => r.json());
@@ -142,6 +143,68 @@ function decorateTopics() {
   });
 }
 
+// ---------- language filter ----------
+function showLangs() {
+  const boxes = [...document.querySelectorAll("#langs input")];
+  for (const b of boxes) {
+    b.checked = Langs.selected.includes(b.value);
+    b.disabled = b.checked && Langs.selected.length === 1; // something has to stay visible
+  }
+}
+
+function initLangs() {
+  $("langs").hidden = false;
+  showLangs();
+  $("langs").addEventListener("change", () => {
+    // Content above the reader appears or disappears: hold the heading they are at in place.
+    const heads = [...document.querySelectorAll("#content h1, #content h2, #content h3")].filter((h) => h.offsetParent);
+    const at = heads.filter((h) => h.getBoundingClientRect().top < innerHeight / 2).reverse();
+    const before = new Map(at.map((h) => [h, h.getBoundingClientRect().top]));
+    Langs.set([...document.querySelectorAll("#langs input:checked")].map((b) => b.value));
+    showLangs();
+    const keep = at.find((h) => h.offsetParent);
+    if (keep) scrollBy({ top: keep.getBoundingClientRect().top - before.get(keep), behavior: "instant" });
+    if ($("search").value.trim()) runSearch();
+  });
+  // Another tab changed the choice.
+  addEventListener("storage", (e) => { if (e.key === "pp_langs") { Langs.selected = Langs.parse(e.newValue); Langs.apply(); showLangs(); } });
+}
+
+// ---------- copy and edit buttons ----------
+async function copyCode(btn) {
+  const block = btn.closest(".code-block");
+  const code = block.querySelector("code");
+  const edited = CodeEditor.current(block);
+  try {
+    await navigator.clipboard.writeText(edited ?? code.textContent);
+    btn.textContent = "Copied";
+  } catch {
+    // No clipboard access (plain http, or refused): select the code so Ctrl+C works.
+    if (edited !== null) block.querySelector(".editor textarea").select();
+    else getSelection().selectAllChildren(code);
+    btn.textContent = "Press Ctrl+C";
+  }
+  clearTimeout(btn.timer);
+  btn.timer = setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+}
+
+function addCodeTools() {
+  document.querySelectorAll(".code-block").forEach((block) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copy";
+    btn.title = "Copy this code";
+    btn.setAttribute("aria-live", "polite");
+    btn.addEventListener("click", () => copyCode(btn));
+    const tools = document.createElement("div");
+    tools.className = "code-tools";
+    tools.append(btn);
+    block.append(tools);
+    CodeEditor.attach(block);
+  });
+}
+
 function flash(el) {
   el.classList.remove("flash");
   void el.offsetWidth; // restart the animation
@@ -162,7 +225,7 @@ function scrollToTarget(target) {
     const h3 = target.sub && section.find((n) => n.tagName === "H3" && n.textContent === target.sub);
     if (h3) node = h3;
     if (target.kind === "code" && target.locate) {
-      const pre = section.find((n) => n.tagName === "PRE" && n.textContent.trim().startsWith(target.locate));
+      const pre = section.flatMap((n) => [...n.querySelectorAll("pre")]).find((n) => n.textContent.trim().startsWith(target.locate));
       if (pre) node = pre;
     } else if (target.kind === "row" && target.locate) {
       const tr = section.filter((n) => n.tagName === "TABLE").flatMap((tb) => [...tb.querySelectorAll("tbody tr")])
@@ -268,7 +331,7 @@ async function runSearch() {
   const seq = ++searchSeq;
   const blocks = await ensureIndex();
   if (seq !== searchSeq) return; // a newer keystroke superseded this one
-  hits = Search.search(blocks, q);
+  hits = Search.search(Langs.filterBlocks(blocks, Langs.selected), q);
   $("nav").hidden = true;
   box.hidden = false;
   if (!hits.length) {
@@ -337,6 +400,8 @@ function renderContinue() {
 
 // ---------- startup ----------
 async function init() {
+  initLangs();
+  addCodeTools();
   // Old links used #file.md; send them to the real chapter URL.
   const legacy = location.hash.slice(1);
   if (/^\d+-.*\.md$/.test(legacy)) { location.replace(chapterUrl(legacy)); return; }

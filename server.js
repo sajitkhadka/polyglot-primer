@@ -10,6 +10,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { createVerifier } = require("./google-auth");
 const { createStore, NotFound } = require("./store");
+const { createSandboxes, Busy } = require("./sandbox");
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -23,6 +24,7 @@ const MIME = {
 };
 
 const MAX_NOTE = 20000;
+const MAX_CODE = 60000;
 const SESSION_MS = 30 * 24 * 3600 * 1000;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const validId = (id) => typeof id === "string" && id.length < 300 && /^\d+-[^#]*\.md#[a-z0-9-]+$/.test(id);
@@ -58,6 +60,7 @@ function parseAnalytics(scriptUrl, websiteId) {
 
 function createApp(config) {
   const { publicDir, store } = config;
+  const sandboxes = createSandboxes(config.sandboxUrls);
   const analytics = parseAnalytics(config.analyticsScriptUrl, config.analyticsWebsiteId);
   const authRequired = !!config.googleClientId;
   const allowed = config.allowedEmails || new Set();
@@ -95,15 +98,19 @@ function createApp(config) {
     while (fails.length && now - fails[0].t > LOGIN_WINDOW_MS) fails.shift();
     return fails.length >= 40 || fails.filter((f) => f.ip === ip).length >= 8;
   };
-  const writes = new Map(); // userId -> timestamps in the last minute
-  const writeLimited = (u) => {
-    const now = Date.now();
-    const list = (writes.get(u) || []).filter((t) => now - t < 60000);
-    list.push(now);
-    writes.set(u, list);
-    if (writes.size > 5000) writes.clear();
-    return list.length > 120;
+  const perMinute = (max) => {
+    const seen = new Map(); // userId -> timestamps in the last minute
+    return (u) => {
+      const now = Date.now();
+      const list = (seen.get(u) || []).filter((t) => now - t < 60000);
+      list.push(now);
+      seen.set(u, list);
+      if (seen.size > 5000) seen.clear();
+      return list.length > max;
+    };
   };
+  const writeLimited = perMinute(120);
+  const runLimited = perMinute(15); // the sandboxes see this server as one client, so one person must not use it all up
 
   function send(res, code, body, type = "application/json", extra = {}) {
     res.writeHead(code, {
@@ -114,7 +121,7 @@ function createApp(config) {
       // accounts.google.com is for the Google sign-in button (script, iframe, styles, token callback).
       // The analytics entries exist only when ANALYTICS_* is configured: the one script, and its origin for the beacon.
       "Content-Security-Policy":
-        `default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client${analytics ? " " + analytics.src : ""}; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/${analytics ? " " + analytics.origin : ""}; img-src 'self' data: https://*.googleusercontent.com; frame-ancestors 'none'`,
+        `default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client${analytics ? " " + analytics.src : ""}; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src 'self' https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/${analytics ? " " + analytics.origin : ""}; img-src 'self' data: https://*.googleusercontent.com; frame-ancestors 'none'`,
       ...extra,
     });
     res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body));
@@ -143,7 +150,7 @@ function createApp(config) {
       let user = null;
       if (authRequired && u) user = await store.getUser(u);
       const signedIn = !authRequired || !!user;
-      return api(res, 200, { required: authRequired, authed: signedIn, googleClientId: config.googleClientId || "", ...(analytics && { analytics: { src: analytics.src, websiteId: analytics.websiteId } }), user: user && { email: user.email, name: user.name } });
+      return api(res, 200, { required: authRequired, authed: signedIn, googleClientId: config.googleClientId || "", ...(Object.keys(sandboxes).length && { runs: Object.keys(sandboxes) }), ...(analytics && { analytics: { src: analytics.src, websiteId: analytics.websiteId } }), user: user && { email: user.email, name: user.name } });
     }
 
     if (p === "/api/login" && req.method === "POST") {
@@ -190,6 +197,22 @@ function createApp(config) {
       });
     }
 
+    // Compiles and runs a Go or Java program in its sandbox. Nothing runs here and nothing is stored.
+    if (p === "/api/run" && req.method === "POST") {
+      return readBody(req, res, async (b) => {
+        const box = Object.hasOwn(sandboxes, b.lang) && sandboxes[b.lang];
+        if (!box || typeof b.code !== "string" || !b.code.trim()) return api(res, 400, { error: "bad request" });
+        if (b.code.length > MAX_CODE) return api(res, 413, { error: "That program is too long to run here." });
+        if (authRequired && !(await store.getUser(u))) throw new NotFound("gone"); // a cookie can outlive its account
+        if (runLimited(u)) return api(res, 429, { error: "That is a lot of runs. Wait a minute and try again." });
+        try { return api(res, 200, await box(b.code)); } catch (e) {
+          if (e instanceof Busy) return api(res, 503, { error: "The code sandbox is busy. Try again in a few seconds." });
+          console.error(`run ${b.lang}: ${e.message}`);
+          return api(res, 502, { error: "Could not reach the code sandbox." });
+        }
+      });
+    }
+
     // Deletes the account and everything stored for it.
     if (p === "/api/account" && req.method === "DELETE") {
       await store.deleteUser(u);
@@ -212,8 +235,14 @@ function createApp(config) {
       const has = fs.existsSync(nf);
       return send(res, 404, has ? fs.readFileSync(nf) : "Not found", has ? MIME[".html"] : "text/plain", { "Cache-Control": "no-store" });
     }
+    // The JavaScript runner is framed by our own pages and executes what the reader types, so it gets an origin of its
+    // own ("sandbox") and no network. web/js-runner.html repeats the policy for static hosting.
+    const runner = rel === "js-runner.html" && {
+      "X-Frame-Options": "SAMEORIGIN",
+      "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; frame-ancestors 'self'; sandbox allow-scripts",
+    };
     // Short caching: pages are tiny, and a redeploy should show up within minutes.
-    send(res, 200, fs.readFileSync(full), MIME[path.extname(full)] || "application/octet-stream", { "Cache-Control": "public, max-age=300" });
+    send(res, 200, fs.readFileSync(full), MIME[path.extname(full)] || "application/octet-stream", { "Cache-Control": "public, max-age=300", ...runner });
   }
 
   return http.createServer(async (req, res) => {
@@ -245,6 +274,7 @@ function configFromEnv(env = process.env, root = __dirname) {
     googleClientId,
     allowedEmails: new Set((env.ALLOWED_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)),
     sessionSecret: env.SESSION_SECRET || "",
+    sandboxUrls: { go: env.GO_SANDBOX_URL || "", java: env.JAVA_SANDBOX_URL || "" },
     analyticsScriptUrl: env.ANALYTICS_SCRIPT_URL || "",
     analyticsWebsiteId: env.ANALYTICS_WEBSITE_ID || "",
     store: createStore({ databaseUrl: env.DATABASE_URL, dataDir }),

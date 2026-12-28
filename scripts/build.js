@@ -7,6 +7,7 @@
 const fs = require("fs");
 const path = require("path");
 const { render, esc, describe } = require("../web/markdown");
+const { highlight } = require("./highlight");
 
 const ROOT = path.join(__dirname, "..");
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, "public"));
@@ -52,6 +53,7 @@ function head({ title, fullTitle, description, path: p, type = "website", jsonld
   <meta name="twitter:title" content="${esc(full)}">
   <meta name="twitter:description" content="${esc(description)}">
   <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>
+  <script src="/langs.js"></script>
   <link rel="stylesheet" href="/style.css">`;
 }
 
@@ -77,6 +79,10 @@ function shell({ headHtml, chapterFile, page, nav, main }) {
     <div class="search">
       <input id="search" type="search" placeholder="Search\u2026  e.g. go loop" autocomplete="off" spellcheck="false" aria-label="Search all chapters">
     </div>
+    <fieldset class="langs" id="langs" hidden>
+      <legend>Show languages</legend>
+      ${[["go", "Go"], ["java", "Java"], ["js", "JavaScript"], ["python", "Python"]].map(([v, t]) => `<label><input type="checkbox" value="${v}"> ${t}</label>`).join("\n      ")}
+    </fieldset>
     <div id="overall"></div>
     <div id="auth"></div>
     <nav id="nav" aria-label="Chapters">${nav}</nav>
@@ -89,6 +95,9 @@ function shell({ headHtml, chapterFile, page, nav, main }) {
   <noscript><p style="padding:1rem">Progress tracking, notes and search need JavaScript. The chapters themselves do not.</p></noscript>
   <script src="/markdown.js"></script>
   <script src="/search.js"></script>
+  <script src="/runnable.js"></script>
+  <script src="/js-worker.js"></script>
+  <script src="/editor.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
@@ -147,7 +156,7 @@ function main() {
         chapterFile: c.file,
         page: "chapter",
         nav: navHtml(c.file),
-        main: render(c.md, c.file) + pager,
+        main: render(c.md, c.file, highlight) + pager,
       })
     );
     write(`md/${c.file}`, c.md);

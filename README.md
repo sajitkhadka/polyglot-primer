@@ -18,10 +18,12 @@ Assumed versions: **Go 1.22+, Java 21, JavaScript (ES2023, Node 22), Python 3.12
 | 2 | [Variables, Constants and Types](chapters/02-variables-and-types.md) | Declarations, scope, numeric types, zero values, conversion, truthiness, equality, operators |
 | 3 | [Strings and Text](chapters/03-strings-and-text.md) | Encoding, formatting, common operations, slicing, bytes, regex |
 | 4 | [Control Flow](chapters/04-control-flow.md) | if, loops, labels, switch/match, ternaries |
-| 5 | [Functions](chapters/05-functions.md) | Multiple returns, defaults, variadics, closures, first-class functions, passing semantics |
+| 5 | [Functions](chapters/05-functions.md) | Multiple returns, defaults, variadics, anonymous functions, closures, first-class functions, passing semantics |
 | 6 | [Collections](chapters/06-collections.md) | Arrays, lists/slices, maps, sets, sorting, comprehensions, copying |
+| 7 | [Numbers and Math](chapters/07-numbers-and-math.md) | Absolute value, min/max, rounding, averages, money, division and remainder, powers, number bases, bits, overflow, NaN, random |
+| 8 | [Error Handling](chapters/08-error-handling.md) | Errors as values vs exceptions, custom errors, wrapping, cleanup, panic, checked exceptions, async errors |
 
-**Planned:** structs, classes and objects; interfaces and inheritance; error handling; generics; concurrency;
+**Planned:** structs, classes and objects; interfaces and inheritance; generics; concurrency;
 packages and modules; files and I/O; a standard library tour; testing; memory and the garbage collector; and
 a chapter per language for the features only it has (goroutines and `defer`, checked exceptions and sealed
 types, prototypes and the event loop, decorators and generators). See [CONTRIBUTING.md](CONTRIBUTING.md) if
@@ -40,6 +42,10 @@ renders them as fast, searchable pages:
 - **Progress**: tick "I understand this" on any topic; opening the site resumes at the first topic you have
   not finished.
 - **Notes** on every topic.
+- **Show only the languages you want**: untick one and its code, table columns and language-specific notes disappear.
+- **Highlighted code** with a copy button on every sample.
+- **Edit & run**: change a sample and see what happens. JavaScript runs in your browser; Go and Java run in self-hosted
+  sandboxes when `GO_SANDBOX_URL` / `JAVA_SANDBOX_URL` are set (see [docs/deployment.md](docs/deployment.md)).
 - **Phone friendly**: the sidebar becomes a slide-in menu.
 - Every chapter is a real, pre-rendered HTML page with its own title, description, canonical URL, Open Graph
   tags and structured data, plus `sitemap.xml` and `robots.txt`, so it can be found and shared.
@@ -77,6 +83,7 @@ chapters/       the content: one Markdown file per chapter
 web/            browser code: Markdown renderer (shared with the build), search, UI, styles
 scripts/        build.js: pre-renders every page, sitemap, robots, chapter index
 server.js       static files + the small JSON API (sessions, progress, notes)
+sandbox.js      client for the Go and Java compilers behind "Edit & run"
 store.js        file store (local) and Postgres store (deployed)
 google-auth.js  verifies Google ID tokens with node:crypto
 test/           node:test suites

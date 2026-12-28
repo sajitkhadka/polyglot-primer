@@ -9,7 +9,7 @@ ARG REPO_URL=
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
-COPY server.js store.js google-auth.js ./
+COPY server.js store.js google-auth.js sandbox.js ./
 COPY web ./web
 COPY scripts ./scripts
 COPY chapters ./chapters

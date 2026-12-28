@@ -1,6 +1,6 @@
 {
   "name": "polyglot-primer",
-  "version": "1.2.0",
+  "version": "1.4.0",
   "description": "Go, Java, JavaScript and Python side by side: a quick refresher with syntax tables, quirks, idioms, checklists and exercises, plus a small study site.",
   "license": "MIT AND CC-BY-SA-4.0",
   "private": true,
@@ -20,7 +20,8 @@
   "scripts": {
     "build": "node scripts/build.js",
     "start": "node scripts/build.js && node server.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "check-samples": "node scripts/check-samples.js"
   },
   "dependencies": {
     "pg": "^8.13.0"
