@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New chapter 7, Numbers and Math: absolute value, min/max, rounding, integer division, powers, overflow, NaN, GCD, random numbers, averages, money, number bases, bitwise operations.
+- New chapter 8, Error Handling: errors as values vs exceptions, custom errors, wrapping, cleanup, panic/recover, checked exceptions, async errors.
+- Chapter 5: new topic, Anonymous functions.
+- Rewrote the examples in every chapter: each states its task, uses the same data in all four languages, shows the output and explains what to notice. Sorting covers ties, multiple fields and every common Java style.
+
 ## 1.3.1
 
 - Optional cookieless Umami visitor counter (1.3.0), enabled with `ANALYTICS_SCRIPT_URL` and `ANALYTICS_WEBSITE_ID`. It does not honor Do-Not-Track.

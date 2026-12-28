@@ -18,10 +18,12 @@ Assumed versions: **Go 1.22+, Java 21, JavaScript (ES2023, Node 22), Python 3.12
 | 2 | [Variables, Constants and Types](chapters/02-variables-and-types.md) | Declarations, scope, numeric types, zero values, conversion, truthiness, equality, operators |
 | 3 | [Strings and Text](chapters/03-strings-and-text.md) | Encoding, formatting, common operations, slicing, bytes, regex |
 | 4 | [Control Flow](chapters/04-control-flow.md) | if, loops, labels, switch/match, ternaries |
-| 5 | [Functions](chapters/05-functions.md) | Multiple returns, defaults, variadics, closures, first-class functions, passing semantics |
+| 5 | [Functions](chapters/05-functions.md) | Multiple returns, defaults, variadics, anonymous functions, closures, first-class functions, passing semantics |
 | 6 | [Collections](chapters/06-collections.md) | Arrays, lists/slices, maps, sets, sorting, comprehensions, copying |
+| 7 | [Numbers and Math](chapters/07-numbers-and-math.md) | Absolute value, min/max, rounding, averages, money, division and remainder, powers, number bases, bits, overflow, NaN, random |
+| 8 | [Error Handling](chapters/08-error-handling.md) | Errors as values vs exceptions, custom errors, wrapping, cleanup, panic, checked exceptions, async errors |
 
-**Planned:** structs, classes and objects; interfaces and inheritance; error handling; generics; concurrency;
+**Planned:** structs, classes and objects; interfaces and inheritance; generics; concurrency;
 packages and modules; files and I/O; a standard library tour; testing; memory and the garbage collector; and
 a chapter per language for the features only it has (goroutines and `defer`, checked exceptions and sealed
 types, prototypes and the event loop, decorators and generators). See [CONTRIBUTING.md](CONTRIBUTING.md) if
