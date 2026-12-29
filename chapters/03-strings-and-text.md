@@ -225,6 +225,143 @@ print(",".join(parts))               # 0,1,2
 
 If you already have a list of strings, go straight to join: `strings.Join(parts, ",")` in Go and `String.join(",", parts)` in Java.
 
+## String builder operations
+
+A string can't be changed, but a **builder** can: it is a growing piece of text you add to and turn into a string at the end. The section above used one to join numbers. This one shows what else it can do.
+
+### Adding, measuring and clearing
+
+The task: build `total: 3!` from a string, a number and a single character, ask how long it is, then empty it to use again.
+
+```go
+var b strings.Builder
+b.Grow(16)                           // optional: reserve room for 16 bytes; Len stays 0
+b.WriteString("total: ")
+fmt.Fprintf(&b, "%d", 3)             // formatted text goes straight in
+b.WriteByte('!')                     // one ASCII character; WriteRune takes any character
+fmt.Println(b.String(), b.Len())     // total: 3! 9      Len counts bytes, like len(s)
+
+b.Reset()
+fmt.Println(b.Len())                 // 0
+```
+
+```java
+StringBuilder b = new StringBuilder(16);        // optional: room for 16 characters; length stays 0
+b.append("total: ").append(3).append('!');      // takes any type, and calls can be chained
+System.out.println(b + " " + b.length());       // total: 3! 9
+
+b.setLength(0);                                 // the usual way to clear it
+System.out.println(b.length() + " " + b.isEmpty());   // 0 true
+```
+
+```js
+let s = "";                          // no builder type: += on a string does the job
+s += "total: ";
+s += 3;
+s += "!";
+console.log(s, s.length);            // total: 3! 9
+
+s = "";
+console.log(s.length);               // 0
+```
+
+```python
+parts = []                           # no builder type: collect pieces in a list
+parts.append("total: ")
+parts.append(str(3))
+parts.append("!")
+text = "".join(parts)
+print(text, len(text))               # total: 3! 9      len(parts) would be 3, the number of pieces
+
+parts.clear()
+print(len(parts))                    # 0
+```
+
+Python also has `io.StringIO`, which you `write()` to like a file and read with `getvalue()`. It is handy when a function expects a file.
+
+### Changing text in the middle
+
+The task: start from `hxllo`, fix the second letter, put `> ` in front, drop the last letter, then reverse the lot.
+
+```go
+r := []rune("hxllo")                 // a Builder can only add at the end, so edit a slice of characters
+r[1] = 'e'
+fmt.Println(string(r))               // hello
+r = slices.Insert(r, 0, '>', ' ')
+fmt.Println(string(r))               // > hello
+r = r[:len(r)-1]
+fmt.Println(string(r))               // > hell
+slices.Reverse(r)
+fmt.Println(string(r))               // lleh >
+```
+
+```java
+StringBuilder b = new StringBuilder("hxllo");
+b.setCharAt(1, 'e');
+System.out.println(b);               // hello
+b.insert(0, "> ");
+System.out.println(b);               // > hello
+b.deleteCharAt(b.length() - 1);
+System.out.println(b);               // > hell
+b.reverse();
+System.out.println(b);               // lleh >
+```
+
+```js
+const c = [..."hxllo"];              // an array of characters can be edited
+c[1] = "e";
+console.log(c.join(""));             // hello
+c.unshift(">", " ");
+console.log(c.join(""));             // > hello
+c.pop();
+console.log(c.join(""));             // > hell
+c.reverse();
+console.log(c.join(""));             // lleh >
+```
+
+```python
+c = list("hxllo")                    # a list of characters can be edited
+c[1] = "e"
+print("".join(c))                    # hello
+c[0:0] = "> "                        # insert at position 0
+print("".join(c))                    # > hello
+c.pop()
+print("".join(c))                    # > hell
+c.reverse()
+print("".join(c))                    # lleh >
+```
+
+### All the operations side by side
+
+Go edits a `[]rune` called `r`, JavaScript an array `c` and Python a list `c`, as above. `b` is a builder.
+
+| Task | Go | Java `StringBuilder` | JavaScript | Python |
+| --- | --- | --- | --- | --- |
+| Add text | `b.WriteString(s)` | `b.append(s)` | `s += x` | `parts.append(x)` |
+| Add one character | `b.WriteRune('é')`, `b.WriteByte('!')` | `b.append('é')` | `s += "é"` | `parts.append("é")` |
+| Add formatted text | `fmt.Fprintf(&b, "%d", n)` | `b.append(String.format("%d", n))` | `` s += `${n}` `` | `parts.append(f"{n}")` |
+| Length | `b.Len()` (bytes) | `b.length()` | `s.length` | `len("".join(parts))` |
+| Reserve room | `b.Grow(n)` | `new StringBuilder(n)`, `b.ensureCapacity(n)` | - | - |
+| Clear | `b.Reset()` | `b.setLength(0)` | `s = ""` | `parts.clear()` |
+| Get the string | `b.String()` | `b.toString()` | already one | `"".join(parts)` |
+| Read a character | `r[i]` | `b.charAt(i)` | `c[i]` | `c[i]` |
+| Change a character | `r[i] = 'x'` | `b.setCharAt(i, 'x')` | `c[i] = "x"` | `c[i] = "x"` |
+| Insert | `slices.Insert(r, i, 'x')` | `b.insert(i, "x")` | `c.splice(i, 0, "x")` | `c.insert(i, "x")` |
+| Delete one | `slices.Delete(r, i, i+1)` | `b.deleteCharAt(i)` | `c.splice(i, 1)` | `del c[i]` |
+| Delete from i up to j | `slices.Delete(r, i, j)` | `b.delete(i, j)` | `c.splice(i, j - i)` | `del c[i:j]` |
+| Cut to length n | `r = r[:n]` | `b.setLength(n)` | `c.length = n` | `del c[n:]` |
+| Find text | on the finished string | `b.indexOf("x")` | on the finished string | on the finished string |
+| Reverse | `slices.Reverse(r)` | `b.reverse()` | `c.reverse()` | `c.reverse()` |
+
+What to notice:
+
+- Inserting or deleting near the front moves everything after it, in every language. Adding at the end is the cheap operation.
+- Go's `slices.Insert` and `slices.Delete` return the new slice, so write `r = slices.Insert(...)`.
+- Go panics if you copy a `strings.Builder` that already has text in it. Pass a pointer, `*strings.Builder`, to functions.
+- In Java, `new StringBuilder('a')` is an **empty** builder: the character is taken as a number, the capacity 97. Write `new StringBuilder("a")`.
+- Java's `StringBuilder` does not override `equals`, so two builders with the same text are not equal. Compare `a.toString().equals(b.toString())`.
+- You may meet `StringBuffer` in older Java code. It has the same methods with locking added, and new code rarely needs it.
+
 ## Common operations
 
 A typical job first, then a table to look things up in. The task: clean up `"  Red, Green,Blue "` into a list of lowercase names, then join them with dashes.
@@ -291,6 +428,242 @@ Traps in the table:
 - Java's `split` takes a **regular expression**, where `.` means "any character". `"a.b".split(".")` gives an empty array; write `split("\\.")`.
 - JS `replace` with a string changes only the **first** match. Java's and Python's `replace` change them all.
 - Python's `join` is a method of the **separator**: `",".join(parts)`, not `parts.join(",")`.
+
+## Sorting and comparing strings
+
+Strings are compared one character at a time, from the left, by the **number** behind each character. The first difference decides. If one string runs out first, the shorter one comes first, so `"app"` is before `"apple"`.
+
+All capital letters have smaller numbers than all lowercase ones (`Z` is 90, `a` is 97). That is why a plain sort puts `"Zoe"` before `"adam"`.
+
+### Which of two strings comes first
+
+The task: compare `"apple"` with `"banana"`, then `"Zoe"` with `"adam"`.
+
+```go
+fmt.Println("apple" < "banana")                 // true
+fmt.Println(strings.Compare("apple", "banana")) // -1      -1, 0 or 1
+fmt.Println("Zoe" < "adam")                     // true    capitals first
+```
+
+```java
+System.out.println("apple".compareTo("banana") < 0);        // true    < does not work on strings
+System.out.println("Zoe".compareTo("adam") < 0);            // true    capitals first
+System.out.println("Zoe".compareToIgnoreCase("adam") < 0);  // false   Z is after a
+```
+
+```js
+console.log("apple" < "banana");                // true
+console.log("Zoe" < "adam");                    // true    capitals first
+console.log("Zoe".localeCompare("adam") < 0);   // false   dictionary order
+```
+
+```python
+print("apple" < "banana")                       # True
+print("Zoe" < "adam")                           # True    capitals first
+print("Zoe".casefold() < "adam".casefold())     # False   Z is after a
+```
+
+Only the sign of `compareTo` and `localeCompare` means anything. Test for `< 0`, not for `== -1`.
+
+### Sorting a list of words
+
+The task: sort the same five words in plain order, in reverse, and ignoring case.
+
+```go
+words := []string{"pear", "Fig", "apple", "Banana", "kiwi"}
+
+slices.Sort(words)                   // changes words itself
+fmt.Println(words)                   // [Banana Fig apple kiwi pear]
+
+slices.Reverse(words)
+fmt.Println(words)                   // [pear kiwi apple Fig Banana]
+
+slices.SortFunc(words, func(a, b string) int {
+    return strings.Compare(strings.ToLower(a), strings.ToLower(b))
+})
+fmt.Println(words)                   // [apple Banana Fig kiwi pear]
+```
+
+```java
+List<String> words = new ArrayList<>(List.of("pear", "Fig", "apple", "Banana", "kiwi"));
+
+Collections.sort(words);             // or words.sort(null)
+System.out.println(words);           // [Banana, Fig, apple, kiwi, pear]
+
+words.sort(Comparator.reverseOrder());
+System.out.println(words);           // [pear, kiwi, apple, Fig, Banana]
+
+words.sort(String.CASE_INSENSITIVE_ORDER);
+System.out.println(words);           // [apple, Banana, Fig, kiwi, pear]
+```
+
+```js
+const words = ["pear", "Fig", "apple", "Banana", "kiwi"];
+
+words.sort();                        // changes words itself; toSorted() returns a copy
+console.log(words.join(" "));        // Banana Fig apple kiwi pear
+
+words.reverse();
+console.log(words.join(" "));        // pear kiwi apple Fig Banana
+
+words.sort((a, b) => a.localeCompare(b));
+console.log(words.join(" "));        // apple Banana Fig kiwi pear
+```
+
+```python
+words = ["pear", "Fig", "apple", "Banana", "kiwi"]
+
+words.sort()                         # changes words itself; sorted(words) returns a copy
+print(words)                         # ['Banana', 'Fig', 'apple', 'kiwi', 'pear']
+
+words.sort(reverse=True)
+print(words)                         # ['pear', 'kiwi', 'apple', 'Fig', 'Banana']
+
+words.sort(key=str.casefold)         # like lower(), but made for comparing
+print(words)                         # ['apple', 'Banana', 'Fig', 'kiwi', 'pear']
+```
+
+### By length, then alphabetically
+
+The task: shortest word first. `kiwi` and `pear` are both four letters long, so they need a second rule.
+
+```go
+words := []string{"pear", "Fig", "apple", "Banana", "kiwi"}
+slices.SortFunc(words, func(a, b string) int {
+    return cmp.Or(cmp.Compare(len(a), len(b)), strings.Compare(a, b))   // the first non-zero answer wins
+})
+fmt.Println(words)                   // [Fig kiwi pear apple Banana]
+```
+
+```java
+List<String> words = new ArrayList<>(List.of("pear", "Fig", "apple", "Banana", "kiwi"));
+words.sort(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()));
+System.out.println(words);           // [Fig, kiwi, pear, apple, Banana]
+```
+
+```js
+const words = ["pear", "Fig", "apple", "Banana", "kiwi"];
+words.sort((a, b) => a.length - b.length || a.localeCompare(b));   // 0 is falsy, so ties move on
+console.log(words.join(" "));        // Fig kiwi pear apple Banana
+```
+
+```python
+words = ["pear", "Fig", "apple", "Banana", "kiwi"]
+words.sort(key=lambda w: (len(w), w))   # tuples compare item by item
+print(words)                         # ['Fig', 'kiwi', 'pear', 'apple', 'Banana']
+```
+
+Sorting records by a text field, mixing directions and keeping a sorted copy work the same way. Chapter 6 covers them in "Sorting with custom order".
+
+### Sorting the letters inside a word
+
+The task: check whether two words are anagrams, meaning they use the same letters. Sort the letters of each and compare the results.
+
+```go
+sortLetters := func(s string) string {
+    r := []rune(s)
+    slices.Sort(r)
+    return string(r)
+}
+fmt.Println(sortLetters("listen"))                            // eilnst
+fmt.Println(sortLetters("listen") == sortLetters("silent"))   // true
+```
+
+```java
+static String sortLetters(String s) {
+    char[] letters = s.toCharArray();
+    Arrays.sort(letters);
+    return new String(letters);
+}
+
+System.out.println(sortLetters("listen"));                               // eilnst
+System.out.println(sortLetters("listen").equals(sortLetters("silent"))); // true
+```
+
+```js
+const sortLetters = (s) => [...s].sort().join("");
+console.log(sortLetters("listen"));                             // eilnst
+console.log(sortLetters("listen") === sortLetters("silent"));   // true
+```
+
+```python
+def sort_letters(s):
+    return "".join(sorted(s))        # sorted gives a list, so join it back
+
+print(sort_letters("listen"))                              # eilnst
+print(sort_letters("listen") == sort_letters("silent"))    # True
+```
+
+### Numbers inside text
+
+As text, `"file10"` comes before `"file2"`, because `1` is less than `2` and the comparison stops there. The task: put the files in the order a person expects, by comparing the number as a number.
+
+```go
+files := []string{"file10", "file2", "file1"}
+number := func(s string) int {
+    n, _ := strconv.Atoi(strings.TrimPrefix(s, "file"))   // error ignored: every name here ends in a number
+    return n
+}
+slices.SortFunc(files, func(a, b string) int { return cmp.Compare(number(a), number(b)) })
+fmt.Println(files)                   // [file1 file2 file10]
+```
+
+```java
+List<String> files = new ArrayList<>(List.of("file10", "file2", "file1"));
+files.sort(Comparator.comparingInt(f -> Integer.parseInt(f.substring("file".length()))));
+System.out.println(files);           // [file1, file2, file10]
+```
+
+```js
+const files = ["file10", "file2", "file1"];
+files.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));   // built in, any prefix
+console.log(files.join(" "));        // file1 file2 file10
+```
+
+```python
+files = ["file10", "file2", "file1"]
+files.sort(key=lambda f: int(f.removeprefix("file")))
+print(files)                         # ['file1', 'file2', 'file10']
+```
+
+### Accented letters
+
+`é` has a larger number than `z`, so a plain sort puts `éclair` after `zebra`. Readers expect it next to `e`. The task: sort `zebra`, `éclair` and `apple` the way a dictionary would.
+
+```java
+List<String> words = new ArrayList<>(List.of("zebra", "éclair", "apple"));
+Collections.sort(words);
+System.out.println(words);           // [apple, zebra, éclair]
+words.sort(Collator.getInstance(Locale.FRENCH));   // from java.text; knows a language's rules
+System.out.println(words);           // [apple, éclair, zebra]
+```
+
+```js
+const words = ["zebra", "éclair", "apple"];
+console.log(words.sort().join(" "));                                   // apple zebra éclair
+console.log(words.sort((a, b) => a.localeCompare(b, "fr")).join(" ")); // apple éclair zebra
+```
+
+```python
+import unicodedata
+
+def plain(s):                        # split é into e + accent, then drop the accents
+    return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+
+words = ["zebra", "éclair", "apple"]
+print(sorted(words))                 # ['apple', 'zebra', 'éclair']
+print(sorted(words, key=plain))      # ['apple', 'éclair', 'zebra']
+```
+
+Go has nothing for this in its standard library; the usual choice is the separate package `golang.org/x/text/collate`.
+
+Python's version above is a good approximation, not real language rules. Swedish, for example, sorts `ö` after `z`.
+
+What to notice:
+
+- A plain sort is right for data that only a program reads, such as ids. For names shown to people, ignore case at least.
+- In JavaScript, pass a language such as `"fr"` to `localeCompare` when the order must be the same on every machine. For long lists, create one `new Intl.Collator("fr")` and sort with its `compare`, which is faster.
+- In Java, never compare strings with `==` or `<`: the first checks whether they are the same object, and the second doesn't compile.
 
 ## Slicing
 
@@ -477,6 +850,8 @@ The pieces you will use most: `\d` digit, `\w` letter, digit or underscore, `\s`
 - [ ] I can iterate by character correctly with non-ASCII text
 - [ ] I know how to convert strings to bytes and back
 - [ ] I know which regex flavours support lookahead and which do not
+- [ ] I can add to, measure, edit and clear a builder (or its stand-in) in each language
+- [ ] I can sort words ignoring case, and by length then alphabetically, in each language
 
 ## Exercises
 
@@ -487,5 +862,7 @@ In each language, write a function `wordFrequencies(text)` that:
 3. Prints the top 3 words with their counts.
 
 Then write a second function `isPalindrome(s)` that ignores case and non-letters and is correct for `"Été"` (non-ASCII input). Compare how much work Go requires for this versus Python.
+
+Next, write `groupAnagrams(words)`: given `["tea", "listen", "eat", "silent", "ate"]`, return the groups `[ate, eat, tea]` and `[listen, silent]`, each sorted alphabetically.
 
 Stretch: print the byte length and character count of `"héllo😀"` in all four languages and explain each number.
