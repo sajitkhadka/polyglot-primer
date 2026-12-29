@@ -6,7 +6,7 @@
     "bufio bytes cmp context errors fmt io io/fs maps math math/big math/bits os regexp slices sort strconv strings sync time unicode unicode/utf8"
       .split(" ").map((p) => [p.split("/").pop(), p]));
   GO_PACKAGES.rand = "math/rand/v2";
-  const JAVA_IMPORTS = "java.io java.math java.nio.charset java.nio.file java.time java.util java.util.concurrent java.util.concurrent.locks java.util.function java.util.regex java.util.stream"
+  const JAVA_IMPORTS = "java.io java.math java.nio.charset java.nio.file java.text java.time java.util java.util.concurrent java.util.concurrent.locks java.util.function java.util.regex java.util.stream"
     .split(" ").map((p) => `import ${p}.*;`).join(" ");
 
   const GO_TOP = /^(func\s+(\w+|\([^)]*\)\s*\w+)\s*[([]|type\s+\w+)/;

@@ -495,6 +495,8 @@ Numbers and words have an obvious order. A list of people doesn't: you have to s
 
 Go and JS use comparators, Python uses key functions, and Java offers both.
 
+To sort a plain list of words, see "Sorting and comparing strings" in chapter 3.
+
 Every example below starts from this list. Alan and Ada are both 36, so you can see how ties behave.
 
 ```go

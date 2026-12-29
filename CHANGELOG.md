@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.4.1
+
+- Chapter 3: two new topics, String builder operations and Sorting and comparing strings.
+
 ## 1.4.0
 
 - New chapter 7, Numbers and Math: absolute value, min/max, rounding, integer division, powers, overflow, NaN, GCD, random numbers, averages, money, number bases, bitwise operations.
