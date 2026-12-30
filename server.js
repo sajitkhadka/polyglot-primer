@@ -197,7 +197,7 @@ function createApp(config) {
       });
     }
 
-    // Compiles and runs a Go or Java program in its sandbox. Nothing runs here and nothing is stored.
+    // Runs a Go, Java or Python program in its sandbox. Nothing runs here and nothing is stored.
     if (p === "/api/run" && req.method === "POST") {
       return readBody(req, res, async (b) => {
         const box = Object.hasOwn(sandboxes, b.lang) && sandboxes[b.lang];
@@ -274,7 +274,7 @@ function configFromEnv(env = process.env, root = __dirname) {
     googleClientId,
     allowedEmails: new Set((env.ALLOWED_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)),
     sessionSecret: env.SESSION_SECRET || "",
-    sandboxUrls: { go: env.GO_SANDBOX_URL || "", java: env.JAVA_SANDBOX_URL || "" },
+    sandboxUrls: { go: env.GO_SANDBOX_URL || "", java: env.JAVA_SANDBOX_URL || "", python: env.PYTHON_SANDBOX_URL || "" },
     analyticsScriptUrl: env.ANALYTICS_SCRIPT_URL || "",
     analyticsWebsiteId: env.ANALYTICS_WEBSITE_ID || "",
     store: createStore({ databaseUrl: env.DATABASE_URL, dataDir }),

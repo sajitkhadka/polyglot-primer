@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Edit & run on Python samples (`PYTHON_SANDBOX_URL`), and `npm run check-samples` covers them.
+
 ## 1.4.1
 
 - Chapter 3: two new topics, String builder operations and Sorting and comparing strings.

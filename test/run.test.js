@@ -49,6 +49,12 @@ test("a Java fragment becomes a class: methods and types hoisted and static, sta
   assert.equal(p.lineOf(out.findIndex((l) => l.includes("new A().n")) + 1), 8);
 });
 
+test("a Python sample is sent as it is, so its line numbers are already the reader's", () => {
+  const p = wrap("python", "def f():\r\n    return 1\r\nprint(f())");
+  assert.equal(p.code, "def f():\n    return 1\nprint(f())");
+  assert.equal(p.lineOf(3), 3);
+});
+
 test("fence flags reach the page, and only the known ones", () => {
   assert.match(render("```go +setup\nx\n```"), /<div class="code-block" data-lang="go" data-setup>/);
   assert.match(render('```js +norun +evil"onclick\nx\n```'), /data-lang="js" data-norun>/);

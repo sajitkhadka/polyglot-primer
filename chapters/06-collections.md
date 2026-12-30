@@ -555,7 +555,7 @@ people.sort((a, b) => a.age - b.age);    // negative when a is younger, so a goe
 console.log(people);
 ```
 
-```python
+```python +setup
 people.sort(key=lambda p: p.age)
 ```
 
@@ -580,7 +580,7 @@ people.sort((a, b) => b.age - a.age);    // swap a and b
 console.log(people);
 ```
 
-```python
+```python +setup
 people.sort(key=lambda p: p.age, reverse=True)
 ```
 
@@ -609,7 +609,7 @@ people.sort((a, b) => a.age - b.age || a.name.localeCompare(b.name));
 console.log(people);
 ```
 
-```python
+```python +setup
 people.sort(key=lambda p: (p.age, p.name))     # tuples compare item by item
 ```
 
@@ -635,7 +635,7 @@ people.sort((a, b) => b.age - a.age || a.name.localeCompare(b.name));
 console.log(people);
 ```
 
-```python
+```python +setup
 people.sort(key=lambda p: (-p.age, p.name))    # negate the number to flip it
 ```
 
@@ -661,7 +661,7 @@ const sorted = people.toSorted((a, b) => a.age - b.age);   // ES2023; before: [.
 console.log(sorted);
 ```
 
-```python
+```python +setup
 result = sorted(people, key=lambda p: p.age)
 ```
 
@@ -735,7 +735,7 @@ console.log(["b", "a", "C"].sort());                                 // [ 'C', '
 console.log(["b", "a", "C"].sort((x, y) => x.localeCompare(y)));     // [ 'a', 'b', 'C' ]
 ```
 
-```python
+```python +setup
 from functools import cmp_to_key
 from operator import attrgetter
 

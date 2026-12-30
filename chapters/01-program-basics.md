@@ -325,7 +325,7 @@ import { greeting } from "./greet.mjs";
 console.log(greeting("Ada"));
 ```
 
-```python
+```python +norun
 # ---- greet.py ----
 def greeting(name):
     return "Hello, " + name

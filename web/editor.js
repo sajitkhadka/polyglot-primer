@@ -1,9 +1,9 @@
-// "Edit & run" on code samples. JavaScript runs in the reader's browser (js-runner.html); Go and Java are wrapped into a
-// full program (runnable.js) and sent to /api/run. Nothing typed here is saved.
+// "Edit & run" on code samples. JavaScript runs in the reader's browser (js-runner.html); Go, Java and
+// Python become a full program (runnable.js) and are sent to /api/run. Nothing typed here is saved.
 (function () {
   let access = { runs: [], signedIn: true };
-  const LABEL = { go: "Go", java: "Java", js: "JavaScript" };
-  const PRINT = { go: "fmt.Println(x)", java: "System.out.println(x);", js: "console.log(x);" };
+  const LABEL = { go: "Go", java: "Java", js: "JavaScript", python: "Python" };
+  const PRINT = { go: "fmt.Println(x)", java: "System.out.println(x);", js: "console.log(x);", python: "print(x)" };
   const codeOf = (block) => block.querySelector("pre code").textContent;
 
   // A sample marked +setup continues the topic's first sample in its language, so the editor starts with both.
@@ -81,7 +81,7 @@
     else if (e.key === "Tab" && !e.shiftKey) insert(lang === "js" ? "  " : "    ");
     else if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
       const line = ta.value.slice(ta.value.lastIndexOf("\n", ta.selectionStart - 1) + 1, ta.selectionStart);
-      insert("\n" + line.match(/^[ \t]*/)[0] + (/[{([]\s*$/.test(line) ? (lang === "js" ? "  " : "    ") : ""));
+      insert("\n" + line.match(/^[ \t]*/)[0] + ((lang === "python" ? /[{([:]\s*$/ : /[{([]\s*$/).test(line) ? (lang === "js" ? "  " : "    ") : ""));
     }
   }
 

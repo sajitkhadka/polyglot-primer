@@ -1,4 +1,4 @@
-// Turns a chapter's Go or Java fragment into a complete program: imports are worked out from the names used, functions
+// Turns a chapter's Go or Java fragment into a complete program (a Python one already is): imports are worked out from the names used, functions
 // and types move out of main, everything else goes inside it. Shared by the editor and scripts/check-samples.js.
 //   wrap(lang, code) -> { code, lineOf(n) }   lineOf maps a line of the program to a line of `code` (0 = none)
 (function (root) {
@@ -66,7 +66,7 @@
     return build([[JAVA_IMPORTS, ...imports, "public class Main {"], fixed, ["public static void main(String[] args) throws Throwable {"], rest, ["}", "}"]]);
   }
 
-  const wrap = (lang, code) => (lang === "go" ? wrapGo : wrapJava)(code.replace(/\r\n/g, "\n"));
+  const wrap = (lang, code) => ({ go: wrapGo, java: wrapJava, python: asIs })[lang](code.replace(/\r\n/g, "\n"));
   const api = { wrap };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Runnable = api;

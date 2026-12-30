@@ -33,7 +33,7 @@ the shape, so `npm test` tells you what is missing.
 - **Scope:** core language and standard library only. No frameworks or third-party packages.
 - **Versions:** Go 1.22+, Java 21, ES2023 / Node 22, Python 3.12. Say so when a feature needs something newer
   or is still a preview.
-- **Accuracy:** run the snippets you add (`npm run check-samples` runs the Go, Java and JavaScript ones). If a claim depends on a version or a platform, name it.
+- **Accuracy:** run the snippets you add (`npm run check-samples` runs them). If a claim depends on a version or a platform, name it.
 - In tables, write a literal pipe as `\|`.
 - Do not rename a chapter file or a `##` heading casually: progress and notes are stored under
   `<file>#<heading slug>`, so renaming orphans them for every user.

@@ -1,5 +1,5 @@
-// Client for the self-hosted Go and Java compilers (go-sandbox, java-compiler-sandbox), which share one request and
-// answer shape. createSandboxes({ go: url, java: url }) -> { go(code), java(code) }, with only the configured ones.
+// Client for the self-hosted Go, Java and Python sandboxes (go-sandbox, which also has Python, and java-compiler-sandbox),
+// which share one request and answer shape. createSandboxes({ go: url }) -> { go(code) }, with only the configured ones.
 class Busy extends Error {}
 
 const TIMEOUT_MS = 35000; // covers their own limits: 20 s to compile and 5 s to run
